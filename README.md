@@ -9,6 +9,7 @@ A digital planner for 2027. One Flutter app for iPhone, Android and Windows.
 - Reminders
 - Search
 - Light and dark, your own colour, six papers
+- 
 - Works offline with no account; everything stays on the device
 - Export and import a backup file
 
