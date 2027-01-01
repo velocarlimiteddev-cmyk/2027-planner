@@ -144,3 +144,45 @@ test('cron finds the private settings file and cannot be opened from the web',as
  assert.equal(await run([path.join(home,'public_html/api/cron.php')],{env:clean,cwd:home}),'');
  assert.ok(fs.readdirSync(path.join(home,'db/system')).length>0);
 });
+const source=n=>n.repeat(8)+'-0000-4000-8000-000000000000';
+const page=(more={})=>({username:'Ada_1',name:'Ada',source:source('a'),zone:'Africa/Lagos',habits:true,goals:true,hidden:['secret-id'],take:true,
+ page:{accent:'#ff5a36',sundayStart:false,habits:[{id:'h1',name:'Read',color:'#e5484d',days:[1,2,3],log:['2027-01-04'],note:'private'}],goals:[{title:'Ship',month:3,done:1,total:4,steps:['private']}],entries:[{title:'private'}]},...more});
+const look=(name,user=null)=>call('public&username='+name,{user});
+test('a public page shows only what was chosen, to anyone',async()=>{
+ assert.equal((await look('ada_1')).status,404);
+ assert.equal((await call('page',{user:null,method:'PUT',body:page()})).status,401);
+ assert.equal((await call('page',{method:'PUT',body:page()})).status,200);
+ const {status,body}=await look('ADA_1');assert.equal(status,200);assert.match(body.today,/^\d{4}-\d\d-\d\d$/);delete body.today;
+ assert.deepEqual(body,{username:'ada_1',name:'Ada',accent:'#ff5a36',sundayStart:false,habits:[{name:'Read',color:'#e5484d',days:[1,2,3],log:['2027-01-04']}],goals:[{title:'Ship',month:3,done:1,total:4}]});
+ assert.doesNotMatch(JSON.stringify(body),/private|secret|example\.com|Lagos/);
+ await call('page',{method:'PUT',body:page({goals:false,take:false})});
+ assert.deepEqual((await look('ada_1')).body.goals,[]);
+ assert.deepEqual((await call('page')).body.page.hidden,['secret-id']);
+});
+test('usernames belong to one person and are freed when changed',async()=>{
+ const other=page({source:source('b'),name:'Bola'});
+ assert.equal((await call('page',{user:'bola',method:'PUT',body:other})).body.code,'taken');
+ for(const username of ['ab','1abc','a b c','../etc','a'.repeat(21),null])assert.equal((await call('page',{user:'bola',method:'PUT',body:{...other,username}})).status,422);
+ assert.equal((await call('page',{user:'bola',method:'PUT',body:{...other,username:'admin'}})).status,409);
+ assert.equal((await call('page',{method:'PUT',body:page({username:'ada_2',take:false})})).status,200);
+ assert.equal((await look('ada_1')).status,404);
+ assert.equal((await call('page',{user:'bola',method:'PUT',body:other})).status,200);
+ assert.equal((await look('ada_1')).body.name,'Bola');
+});
+test('one device updates a page, and a late update cannot bring it back',async()=>{
+ const mine=page({username:'ada_2',take:false});
+ assert.equal((await call('page',{method:'PUT',body:{...mine,source:source('c')}})).body.code,'device');
+ assert.equal((await call('page',{method:'PUT',body:{...mine,source:source('c'),take:true}})).status,200);
+ assert.equal((await call('page',{method:'PUT',body:mine})).body.code,'device');
+ assert.equal((await call('page-remove',{method:'POST'})).status,200);
+ assert.equal((await look('ada_2')).status,404);
+ assert.equal((await call('page',{method:'PUT',body:{...mine,source:source('c')}})).body.code,'off');
+ assert.equal((await call('page')).body.page,null);
+ assert.equal((await look('ada_1')).status,200);
+});
+test('a page with bad data is refused',async()=>{
+ const good=page().page;
+ for(const bad of [{...good,accent:'red;}'},{...good,habits:[{...good.habits[0],log:['x']}]},{...good,goals:[{title:'x',done:5,total:2}]},{...good,habits:'x'},null])
+  assert.equal((await call('page',{method:'PUT',body:page({page:bad})})).status,422);
+ assert.equal((await look('ada_1')).body.name,'Bola');
+});

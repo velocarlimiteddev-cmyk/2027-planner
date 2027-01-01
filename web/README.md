@@ -28,6 +28,12 @@ Each page has its own address: `/year`, `/month`, `/week`, `/day`, `/goals`, `/h
 
 The chosen tabs are remembered in the browser and are not part of backups.
 
+## Public page
+
+Settings → Public gives a signed-in person a page at `/@username`. It is off until they turn it on. Streaks and goals all show by default, and each one, or a whole group, can be switched off.
+
+The browser sends a separate copy holding only what is switched on: habit names, colours and logged days, and goal titles with their progress. Calendar entries, notes, goal steps and the email address are never part of it. Changes appear within about 20 seconds. Only the device that turned the page on updates it; another device can take over from the same screen. Deleting everything also turns the page off. Search engines are asked not to list it.
+
 ## Notifications
 
 Signed-in browsers get reminders by web push, even when the planner is closed. The PHP cron job sends them; see [backend setup](../backend/README.md). Without an account they show only while the planner is open. iPhones need the planner added to the Home Screen first (iOS 16.4 or newer).

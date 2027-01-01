@@ -6,6 +6,7 @@ define('PLANNER_BOOTSTRAP', true);
 require __DIR__ . '/validation.php';
 require __DIR__ . '/push.php';
 require __DIR__ . '/ai.php';
+require __DIR__ . '/profile.php';
 
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -65,7 +66,7 @@ final class FileDatabase {
         $this->root = $resolved;
     }
     private function folder(string $table): string {
-        if (!in_array($table, ['users', 'planners', 'sessions', 'oauth_states', 'oauth_codes', 'devices', 'ai_usage', 'system'], true)) throw new LogicException('Invalid table');
+        if (!in_array($table, ['users', 'planners', 'sessions', 'oauth_states', 'oauth_codes', 'devices', 'ai_usage', 'system', 'profiles', 'usernames'], true)) throw new LogicException('Invalid table');
         $dir = $this->root . DIRECTORY_SEPARATOR . $table;
         if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) respond(503, ['error' => 'Storage unavailable']);
         return $dir;
@@ -310,6 +311,19 @@ try {
             $status = sendPush($db, $device, ['title' => '2027 Planner', 'body' => 'Notifications are working.', 'tag' => 'test', 'date' => null]);
             if (!delivered($status)) respond(502, ['error' => 'The push service refused it (' . $status . ')']);
             respond(200, ['sent' => true]);
+        case 'public':
+            requireMethod('GET');
+            respond(200, readPublicPage($db, $_GET['username'] ?? null));
+        case 'page':
+            $user = requireSession($db, authToken());
+            $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+            if ($method === 'GET') respond(200, ['page' => ownerView($db->read('profiles', $user['id']))]);
+            if ($method === 'PUT') respond(200, ['page' => ownerView(savePage($db, $user, jsonInput(1048576)))]);
+            header('Allow: GET, PUT'); respond(405, ['error' => 'Method not allowed']);
+        case 'page-remove':
+            requireMethod('POST');
+            removePage($db, requireSession($db, authToken()));
+            respond(200, ['removed' => true]);
         case 'plan':
             requireMethod('POST');
             $user = requireSession($db, authToken());

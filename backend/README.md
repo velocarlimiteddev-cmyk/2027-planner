@@ -67,6 +67,7 @@ Records live in private JSON collections with HMAC-derived filenames and atomic 
 - `planners/` — one version-1 planner snapshot per account (2 MB limit).
 - `sessions/` — opaque 30-day session records; raw tokens never stored.
 - `devices/` — browsers that get notifications, with their upcoming reminder titles and times.
+- `profiles/`, `usernames/` — public pages: what each owner chose to show, and who holds a username.
 - `ai_usage/`, `system/` — daily planning counts, notification keys and the last cron run.
 - `oauth_states/`, `oauth_codes/` — short-lived, one-use OAuth transactions (claimed atomically before consumption).
 
@@ -88,6 +89,9 @@ All endpoints use `index.php?action=...` except the Google callback:
 | GET, PUT | push | Session bearer; notification key, or this device's reminders |
 | POST | push-test, push-remove | Session bearer; own devices only |
 | POST | plan | Session bearer; planning chat through Groq |
+| GET, PUT | page | Session bearer; the public page's settings and its copy of what is shown |
+| POST | page-remove | Session bearer; turns the public page off |
+| GET | public&username=… | None; what the owner chose to show |
 
 The server exchanges Google's authorization code and retrieves the account directly from Google's UserInfo endpoint. Google tokens never reach the browser or get stored. A fragment carries only a short-lived, browser-bound exchange code to the web app, which redeems it through Next.js. The proxy keeps the resulting session in an HttpOnly SameSite=Lax cookie. The backend never trusts an email or user ID provided by the client.
 

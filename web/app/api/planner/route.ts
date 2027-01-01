@@ -5,8 +5,8 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 60; // The AI needs longer than a normal request.
 const cookie = 'planner_session';
 const maxAge = 30 * 24 * 60 * 60;
-const methods: Record<string, string[]> = { start:['POST'], exchange:['POST'], me:['GET'], logout:['POST'], planner:['GET','PUT'], push:['GET','PUT'], 'push-remove':['POST'], 'push-test':['POST'], plan:['POST'] };
-const limits: Record<string, number> = { planner:2097152, push:262144, plan:65536 };
+const methods: Record<string, string[]> = { start:['POST'], exchange:['POST'], me:['GET'], logout:['POST'], planner:['GET','PUT'], push:['GET','PUT'], 'push-remove':['POST'], 'push-test':['POST'], plan:['POST'], public:['GET'], page:['GET','PUT'], 'page-remove':['POST'] };
+const limits: Record<string, number> = { planner:2097152, push:262144, plan:65536, page:1048576 };
 const validToken = (value:unknown):value is string => typeof value==='string' && /^[a-f0-9]{64}$/.test(value);
 const reply = (body:unknown,status=200) => NextResponse.json(body,{status,headers:{'Cache-Control':'no-store'}});
 function clear(response:NextResponse){response.cookies.set(cookie,'',{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:0});return response;}
@@ -27,9 +27,10 @@ async function handle(req:NextRequest){
     endpoint=new URL(base.replace(/\/$/,'')+'/index.php');
     if(endpoint.protocol!=='https:'&&!(endpoint.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(endpoint.hostname)))throw Error('Invalid API URL');
     endpoint.searchParams.set('action',action);
+    if(action==='public')endpoint.searchParams.set('username',req.nextUrl.searchParams.get('username')?.slice(0,40)??'');
   }catch{return reply({error:'Planner API configuration invalid'},503)}
   const session=req.cookies.get(cookie)?.value;
-  const needsAuth=!['start','exchange'].includes(action);
+  const needsAuth=!['start','exchange','public'].includes(action);
   if(needsAuth&&!validToken(session)){
     if(action==='logout')return clear(reply({signedOut:true}));
     return clear(reply({error:'Sign in with Google first'},401));

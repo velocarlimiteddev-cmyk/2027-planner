@@ -27,7 +27,7 @@ export const marks=(accent:number)=>[hex(accent),'#e5484d','#e2a00f','#2e9e6b','
 export const papers=[['Mist','#edf0f6','#12151b'],['White','#ffffff','#000000'],['Sand','#f3ede1','#17140f'],['Blush','#f9ecee','#1b1215'],['Mint','#e7f2ec','#0e1713'],['Lilac','#f0ecf9','#15111e']];
 export const presets=[0xffff5a36,0xffe0386e,0xff8b5cf6,0xff3b6ef6,0xff0891b2,0xff12936a,0xffe09b0b,0xff4b5563];
 export const progress=(g:Goal)=>g.steps?.length?g.steps.filter(s=>s.done).length/g.steps.length:Number(!!g.done);
-export function streak(h:Habit,d:string){let count=0;for(let s=d;s>=first;s=add(s,-1)){if(h.log.includes(s))count++;else if(h.days.includes(dow(s))&&s!==d)break;}return count;}
+export function streak(h:Pick<Habit,'days'|'log'>,d:string){let count=0;for(let s=d;s>=first;s=add(s,-1)){if(h.log.includes(s))count++;else if(h.days.includes(dow(s))&&s!==d)break;}return count;}
 export function validate(x:unknown):Data {
  const fail=()=>{throw new Error('Invalid planner backup')};
  if(!x||typeof x!=='object')return fail() as never;

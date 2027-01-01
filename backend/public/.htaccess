@@ -2,6 +2,6 @@ DirectoryIndex index.php
 <IfModule mod_setenvif.c>
     SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
 </IfModule>
-<FilesMatch "^(validation|push|ai|cron)\.php$">
+<FilesMatch "^(validation|push|ai|profile|cron)\.php$">
     Require all denied
 </FilesMatch>
