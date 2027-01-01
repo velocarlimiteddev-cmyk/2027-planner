@@ -19,6 +19,13 @@ Cloud backup is optional. Open Settings → Google account to sign in with Googl
 
 The server-side route at `/api/planner` forwards the allowed actions to the PHP service using `PLANNER_API_URL` (server-only, no `NEXT_PUBLIC_` variables). Set `PLANNER_WEB_ORIGIN` to the exact web origin for same-origin checks. The proxy keeps the server session in an HttpOnly cookie; it never returns the session token to browser JavaScript. Google OAuth client ID/secret and callback configuration are set on PHP only. Refer to [backend setup](../backend/README.md).
 
+## Views
+
+- Year, Month, Week and Day share a filter: everything, without routine (anything that repeats more than three times), or tasks only. Week and Day are timelines; click a free spot to add, drag with a mouse to move. Phones show Week as a list.
+- Goals switch between year, quarter, month and all. A quarter gathers the goals of its three months.
+
+The chosen tabs are remembered in the browser and are not part of backups.
+
 ## Notifications
 
 Signed-in browsers get reminders by web push, even when the planner is closed. The PHP cron job sends them; see [backend setup](../backend/README.md). Without an account they show only while the planner is open. iPhones need the planner added to the Home Screen first (iOS 16.4 or newer).
