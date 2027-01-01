@@ -7,6 +7,9 @@ export const initial:Data={app:'planner-2027',version:1,entries:[],goals:[],habi
 export const months=Array.from({length:12},(_,i)=>new Date(2027,i,1).toLocaleDateString('en',{month:'long'}));
 export const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 export const views=['Year','Month','Week','Day','Goals','Habits','Plan'] as const;
+export const viewPath=(v:number)=>'/'+views[v].toLowerCase();
+/** The page an address points to, or null for the plain home address. */
+export const viewAt=(path:string)=>{const v=views.findIndex((_,i)=>viewPath(i)===path.replace(/\/$/,''));return v<0?null:v};
 export const id=()=>crypto.randomUUID();
 export const key=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 export const date=(s:string)=>new Date(s+'T12:00:00');

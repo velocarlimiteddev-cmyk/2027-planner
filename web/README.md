@@ -21,6 +21,8 @@ The server-side route at `/api/planner` forwards the allowed actions to the PHP 
 
 ## Views
 
+Each page has its own address: `/year`, `/month`, `/week`, `/day`, `/goals`, `/habits` and `/plan`. `/` opens the calendar view used last. They are one app (`app/planner.tsx`), so moving between them doesn't reload.
+
 - Year, Month, Week and Day share a filter: everything, without routine (anything that repeats more than three times), or tasks only. Week and Day are timelines; click a free spot to add, drag with a mouse to move. Phones show Week as a list.
 - Goals switch between year, quarter, month and all. A quarter gathers the goals of its three months.
 
